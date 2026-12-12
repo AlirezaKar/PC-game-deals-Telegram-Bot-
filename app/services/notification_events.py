@@ -116,6 +116,7 @@ class NotificationEventPlanner:
         store: Store,
         recipient: NotificationRecipient,
         now: datetime | None = None,
+        historical_low_label: str | None = None,
     ) -> NotificationEvent | None:
         normalized = NormalizedDeal(
             provider=deal.provider,
@@ -153,23 +154,26 @@ class NotificationEventPlanner:
             currency=deal.currency,
             campaign_started_at=deal.campaign_started_at,
         )
+        payload = {
+            "game_title": game.title,
+            "store_name": store.name,
+            "deal_url": deal.deal_url,
+            "provider": deal.provider,
+            "region": deal.region,
+            "currency": deal.currency,
+            "current_price": str(deal.current_price),
+            "original_price": str(deal.original_price),
+            "discount_percent": deal.discount_percent,
+            "expires_at": _optional_utc_iso(deal.expires_at),
+        }
+        if recipient.preferences.notify_historical_lows and historical_low_label:
+            payload["historical_low"] = historical_low_label
         return NotificationEvent(
             recipient_id=recipient.user.id,
             event_type="DEAL",
             deal_id=deal.id,
             event_fingerprint=fingerprint,
-            payload_json={
-                "game_title": game.title,
-                "store_name": store.name,
-                "deal_url": deal.deal_url,
-                "provider": deal.provider,
-                "region": deal.region,
-                "currency": deal.currency,
-                "current_price": str(deal.current_price),
-                "original_price": str(deal.original_price),
-                "discount_percent": deal.discount_percent,
-                "expires_at": _optional_utc_iso(deal.expires_at),
-            },
+            payload_json=payload,
             status=NotificationStatus.PENDING,
             attempt_count=0,
             next_attempt_at=event_now,
@@ -199,6 +203,8 @@ class NotificationEventPlanner:
             description=promotion.description,
             product_type="game",
             entitlement_type=promotion.entitlement_type,
+            region=promotion.region,
+            is_region_verified=promotion.is_region_verified,
             is_adult=game.is_adult if game else None,
             is_active=promotion.is_active,
             is_upcoming=bool(promotion.starts_at and _is_future(promotion.starts_at, event_now)),
@@ -228,6 +234,8 @@ class NotificationEventPlanner:
                 "ends_at": _optional_utc_iso(promotion.ends_at),
                 "verification_status": promotion.verification_status.value,
                 "entitlement_type": promotion.entitlement_type,
+                "region": promotion.region,
+                "is_region_verified": promotion.is_region_verified,
             },
             status=NotificationStatus.PENDING,
             attempt_count=0,
@@ -242,13 +250,19 @@ class NotificationEventPlanner:
         store: Store,
         recipients: Sequence[NotificationRecipient],
         now: datetime | None = None,
+        historical_low_label: str | None = None,
     ) -> int:
         events = [
             event
             for recipient in recipients
             if (
                 event := self.make_deal_event(
-                    deal=deal, game=game, store=store, recipient=recipient, now=now
+                    deal=deal,
+                    game=game,
+                    store=store,
+                    recipient=recipient,
+                    now=now,
+                    historical_low_label=historical_low_label,
                 )
             )
             is not None

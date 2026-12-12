@@ -45,14 +45,19 @@ async def run_health_check() -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="PC game deals Telegram bot")
-    parser.add_argument("command", choices=("health", "bot"), help="command to run")
+    parser.add_argument("command", choices=("health", "bot", "worker"), help="command to run")
     args = parser.parse_args()
     configure_logging(get_settings().log_level)
     if args.command == "health":
         raise SystemExit(asyncio.run(run_health_check()))
-    from app.bot.bot import run_bot
+    if args.command == "bot":
+        from app.bot.bot import run_bot
 
-    asyncio.run(run_bot())
+        asyncio.run(run_bot())
+    else:
+        from app.services.worker import run_worker
+
+        asyncio.run(run_worker())
 
 
 if __name__ == "__main__":

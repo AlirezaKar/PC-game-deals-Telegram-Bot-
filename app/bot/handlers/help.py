@@ -11,7 +11,9 @@ HELP_TEXT = """<b>Commands</b>
 /freegames — active free-to-keep promotions
 /weekends — active Free Weekend promotions
 /search &lt;title&gt; — search the local game catalogue
-/settings — discount and notification preferences
+/settings — discount, region, timezone, and notification preferences
+/region &lt;country&gt; &lt;currency&gt; — set codes, e.g. /region US USD
+/timezone &lt;IANA name&gt; — e.g. /timezone America/Los_Angeles
 /stores — enable or disable stores
 /wishlist — list saved games
 /wishlist_add &lt;title&gt; — add a local game to your wishlist

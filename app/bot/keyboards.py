@@ -12,11 +12,17 @@ def settings_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="50%", callback_data="pref:discount:50"),
                 InlineKeyboardButton(text="75%", callback_data="pref:discount:75"),
                 InlineKeyboardButton(text="90%", callback_data="pref:discount:90"),
-                InlineKeyboardButton(text="100%", callback_data="pref:discount:100"),
+                InlineKeyboardButton(text="99%", callback_data="pref:discount:99"),
             ],
             [
+                InlineKeyboardButton(text="Deal alerts", callback_data="pref:deals:toggle"),
                 InlineKeyboardButton(text="Free-to-keep", callback_data="pref:free_to_keep:toggle"),
+            ],
+            [
                 InlineKeyboardButton(text="Free Weekends", callback_data="pref:weekends:toggle"),
+                InlineKeyboardButton(
+                    text="Permanent free", callback_data="pref:permanent_free:toggle"
+                ),
             ],
             [
                 InlineKeyboardButton(

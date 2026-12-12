@@ -52,6 +52,7 @@ async def _render_promotions(
     now = datetime.now(UTC)
     confirmed: list[str] = []
     unverified: list[str] = []
+    region_unverified: list[str] = []
     for promotion in records:
         store = (
             await session.get(Store, promotion.store_id) if promotion.store_id is not None else None
@@ -72,6 +73,8 @@ async def _render_promotions(
             description=promotion.description,
             product_type="game",
             entitlement_type=promotion.entitlement_type,
+            region=promotion.region,
+            is_region_verified=promotion.is_region_verified,
             is_active=promotion.is_active,
             is_upcoming=bool(promotion.starts_at and promotion.starts_at > now),
         )
@@ -106,8 +109,10 @@ async def _render_promotions(
         )
         if decision.eligible:
             confirmed.append(entry)
+        elif decision.reason == "region_unverified":
+            region_unverified.append(entry)
 
-    if not confirmed and not unverified:
+    if not confirmed and not unverified and not region_unverified:
         return "No active promotions found for this category and your current settings."
     heading = (
         "<b>Active Free-to-Keep promotions</b>"
@@ -120,6 +125,11 @@ async def _render_promotions(
     if unverified:
         pieces.append(
             "<b>Unverified candidates — not confirmed offers</b>\n" + "\n\n".join(unverified[:5])
+        )
+    if region_unverified:
+        pieces.append(
+            "<b>Region not verified — availability may differ</b>\n"
+            + "\n\n".join(region_unverified[:5])
         )
     return "\n\n".join(pieces)
 

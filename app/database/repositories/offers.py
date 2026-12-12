@@ -1,8 +1,9 @@
 """Repository methods for active deals and promotion records."""
 
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.models import Deal, Game, Promotion, Store
@@ -50,6 +51,7 @@ class DealRepository:
                 Deal.currency == currency,
                 Deal.discount_percent >= minimum_discount_percent,
                 Deal.current_price < Deal.original_price,
+                or_(Deal.expires_at.is_(None), Deal.expires_at > func.now()),
             )
             .order_by(Deal.discount_percent.desc(), Deal.last_seen_at.desc())
             .limit(limit)
@@ -95,6 +97,18 @@ class DealRepository:
         await self.session.flush()
         return deal
 
+    async def deactivate_expired(self, *, now: datetime) -> int:
+        result = await self.session.execute(
+            update(Deal)
+            .where(
+                Deal.is_active.is_(True),
+                Deal.expires_at.is_not(None),
+                Deal.expires_at <= now,
+            )
+            .values(is_active=False)
+        )
+        return int(result.rowcount or 0)
+
 
 class PromotionRepository:
     """Read and persist distinct promotional events."""
@@ -104,6 +118,37 @@ class PromotionRepository:
 
     async def get(self, promotion_id: UUID) -> Promotion | None:
         return await self.session.get(Promotion, promotion_id)
+
+    async def get_by_provider_id(self, provider: str, external_id: str) -> Promotion | None:
+        statement = select(Promotion).where(
+            Promotion.provider == provider,
+            Promotion.provider_promotion_id == external_id,
+        )
+        return await self.session.scalar(statement)
+
+    async def deactivate_missing(self, provider: str, *, seen_since: datetime) -> int:
+        result = await self.session.execute(
+            update(Promotion)
+            .where(
+                Promotion.provider == provider,
+                Promotion.is_active.is_(True),
+                Promotion.last_seen_at < seen_since,
+            )
+            .values(is_active=False)
+        )
+        return int(result.rowcount or 0)
+
+    async def deactivate_expired(self, *, now: datetime) -> int:
+        result = await self.session.execute(
+            update(Promotion)
+            .where(
+                Promotion.is_active.is_(True),
+                Promotion.ends_at.is_not(None),
+                Promotion.ends_at <= now,
+            )
+            .values(is_active=False)
+        )
+        return int(result.rowcount or 0)
 
     async def list_active(
         self,

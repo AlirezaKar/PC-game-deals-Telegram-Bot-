@@ -41,11 +41,13 @@ def assess_store_historical_low(
     now = checked_at or datetime.now(UTC)
     if now.tzinfo is None:
         raise ValueError("checked_at must be timezone-aware")
+    checked_at_utc = now.astimezone(UTC)
     comparable = [
         item
         for item in observations
         if item.game_id == game_id
         and item.store_id == store_id
+        and _timestamp_utc(item.observed_at) < checked_at_utc
         and item.region.upper() == region.upper()
         and item.currency.upper() == currency.upper()
         and item.current_price.is_finite()
@@ -75,6 +77,10 @@ def assess_store_historical_low(
         history_start=history_start,
         checked_at=now.astimezone(UTC),
     )
+
+
+def _timestamp_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
 class HistoricalLowService:

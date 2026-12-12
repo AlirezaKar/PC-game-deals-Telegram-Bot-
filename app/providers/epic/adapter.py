@@ -175,10 +175,11 @@ class EpicPromotionsProvider:
         current = self._flatten_groups(promotions, "promotionalOffers")
         upcoming = self._flatten_groups(promotions, "upcomingPromotionalOffers")
         results: list[PromotionCandidate] = []
-        for index, (offer, from_upcoming) in enumerate(
-            [(item, False) for item in current] + [(item, True) for item in upcoming]
-        ):
-            candidate = self._map_offer(product, offer, from_upcoming, index)
+        for offer, from_upcoming in [
+            *((item, False) for item in current),
+            *((item, True) for item in upcoming),
+        ]:
+            candidate = self._map_offer(product, offer, from_upcoming)
             if candidate is not None:
                 results.append(candidate)
         return results
@@ -188,7 +189,6 @@ class EpicPromotionsProvider:
         product: EpicProductDTO,
         offer: dict[str, Any],
         from_upcoming: bool,
-        index: int,
     ) -> PromotionCandidate | None:
         start = self._parse_date(offer.get("startDate"))
         end = self._parse_date(offer.get("endDate"))
@@ -247,7 +247,11 @@ class EpicPromotionsProvider:
             if slug
             else f"https://store.epicgames.com/{quote(self._locale, safe='')}/free-games"
         )
-        offer_id = offer.get("id") or offer.get("offerId") or f"offer-{index}"
+        offer_id = offer.get("id") or offer.get("offerId")
+        if isinstance(offer_id, int) and not isinstance(offer_id, bool):
+            offer_id = str(offer_id)
+        if not isinstance(offer_id, str) or not offer_id.strip():
+            raise ValueError("Epic promotion was missing a stable offer ID")
         starts_key = start.isoformat() if start else "start-unknown"
         promotion_id = f"{product.id}:{offer_id}:{starts_key}"
         return PromotionCandidate(

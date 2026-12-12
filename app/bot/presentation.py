@@ -12,7 +12,13 @@ def escape(value: str | None) -> str:
 
 
 def safe_link(url: str) -> str | None:
-    parsed = urlsplit(url.strip())
+    normalized = url.strip()
+    if len(normalized) > 2048:
+        return None
+    try:
+        parsed = urlsplit(normalized)
+    except ValueError:
+        return None
     if (
         parsed.scheme != "https"
         or not parsed.hostname
@@ -20,7 +26,7 @@ def safe_link(url: str) -> str | None:
         or parsed.password is not None
     ):
         return None
-    return url.strip()
+    return normalized
 
 
 def format_local_time(value: datetime, timezone_name: str) -> str:

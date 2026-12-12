@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: gamebot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -15,6 +15,34 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["bot"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gamebot:${POSTGRES_PASSWORD:-change-me-local-only}@db:5432/gamebot
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://gamebot:${POSTGRES_PASSWORD:-change-me-local-only}@db:5432/gamebot
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

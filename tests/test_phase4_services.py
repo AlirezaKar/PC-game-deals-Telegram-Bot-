@@ -412,6 +412,7 @@ def user_and_preferences(**overrides) -> tuple[User, UserPreference]:
         "notify_major_deals": True,
         "notify_free_to_keep": True,
         "notify_free_weekends": True,
+        "notify_historical_lows": True,
         "notify_permanent_free": False,
         "notify_mature_games": True,
         "notifications_paused": False,
@@ -455,7 +456,12 @@ def test_promotion_eligibility_never_sends_unverified_and_respects_type_switches
     assert not policy.promotion_for_user(
         candidate, user=user, preferences=preference, now=NOW
     ).eligible
-    asserted = replace(candidate, verification_status=VerificationStatus.PROVIDER_ASSERTED)
+    asserted = replace(
+        candidate,
+        verification_status=VerificationStatus.PROVIDER_ASSERTED,
+        region="US",
+        is_region_verified=True,
+    )
     assert policy.promotion_for_user(asserted, user=user, preferences=preference, now=NOW).eligible
     paused = user_and_preferences(notify_free_to_keep=False)[1]
     assert not policy.promotion_for_user(asserted, user=user, preferences=paused, now=NOW).eligible
@@ -486,8 +492,16 @@ async def test_notification_planner_creates_idempotent_pending_event() -> None:
     repository = FakeOutboxRepository()
     planner = NotificationEventPlanner(repository)
     recipient = NotificationRecipient(user, preferences)
-    event = planner.make_deal_event(deal=deal, game=game, store=store, recipient=recipient, now=NOW)
+    event = planner.make_deal_event(
+        deal=deal,
+        game=game,
+        store=store,
+        recipient=recipient,
+        now=NOW,
+        historical_low_label="Lowest price observed in available history",
+    )
     assert event is not None
+    assert event.payload_json["historical_low"] == "Lowest price observed in available history"
     assert event.status == NotificationStatus.PENDING
     assert event.next_attempt_at == NOW
     deal.current_price = Decimal("2.00")
@@ -537,6 +551,27 @@ def test_historical_low_labels_incomplete_history_conservatively() -> None:
         checked_at=NOW,
     )
     assert complete.label == "Historical low at this store"
+    current_observation = PriceObservation(
+        game_id=game_id,
+        store_id=store_id,
+        provider="itad",
+        region="US",
+        currency="USD",
+        original_price=Decimal("19.99"),
+        current_price=Decimal("4.99"),
+        discount_percent=75,
+        observed_at=NOW,
+    )
+    without_prior_history = assess_store_historical_low(
+        current_price=Decimal("4.99"),
+        observations=[current_observation],
+        game_id=game_id,
+        store_id=store_id,
+        region="US",
+        currency="USD",
+        checked_at=NOW,
+    )
+    assert not without_prior_history.is_historical_low
 
 
 def test_deal_campaign_and_provider_provenance_columns_exist() -> None:

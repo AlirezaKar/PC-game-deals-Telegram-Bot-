@@ -2,11 +2,11 @@
 
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.models import Deal, NotificationEvent, Promotion, Store
-from app.domain.enums import NotificationStatus, PromotionType
+from app.domain.enums import NotificationStatus, PromotionType, VerificationStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +41,11 @@ class StatisticsRepository:
             .where(
                 Promotion.is_active.is_(True),
                 Promotion.promotion_type == PromotionType.FREE_TO_KEEP,
+                Promotion.verification_status.in_(
+                    (VerificationStatus.VERIFIED, VerificationStatus.PROVIDER_ASSERTED)
+                ),
+                or_(Promotion.starts_at.is_(None), Promotion.starts_at <= func.now()),
+                or_(Promotion.ends_at.is_(None), Promotion.ends_at > func.now()),
             )
         )
         return BotStatistics(deals, promotions, sent, stores, free_to_keep)

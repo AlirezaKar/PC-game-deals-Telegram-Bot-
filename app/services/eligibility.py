@@ -100,7 +100,9 @@ class EligibilityPolicy:
             return EligibilityDecision(False, "unsupported_product_type")
         if promotion.is_upcoming or not promotion.is_active:
             return EligibilityDecision(False, "promotion_not_active")
-        if promotion.region and promotion.region.upper() != preferences.region.upper():
+        if not promotion.region or not promotion.is_region_verified:
+            return EligibilityDecision(False, "region_unverified")
+        if promotion.region.upper() != preferences.region.upper():
             return EligibilityDecision(False, "region_mismatch")
         if promotion.is_adult is True and not preferences.notify_mature_games:
             return EligibilityDecision(False, "mature_content_disabled")

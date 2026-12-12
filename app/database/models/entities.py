@@ -323,6 +323,9 @@ class PriceObservation(Base):
 class Promotion(TimestampMixin, Base):
     __tablename__ = "promotions"
     __table_args__ = (
+        UniqueConstraint(
+            "provider", "provider_promotion_id", name="uq_promotions_provider_external_id"
+        ),
         Index("ix_promotions_active_type_ends", "is_active", "promotion_type", "ends_at"),
     )
 
@@ -343,6 +346,10 @@ class Promotion(TimestampMixin, Base):
     claim_url: Mapped[str] = mapped_column(Text, nullable=False)
     starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    region: Mapped[str | None] = mapped_column(String(2))
+    is_region_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     entitlement_type: Mapped[str | None] = mapped_column(String(100))
     verification_status: Mapped[VerificationStatus] = mapped_column(
         enum_column(VerificationStatus, "verification_status"),
