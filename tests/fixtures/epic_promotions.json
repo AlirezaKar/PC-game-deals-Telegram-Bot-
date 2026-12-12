@@ -1,0 +1,103 @@
+{
+  "data": {
+    "Catalog": {
+      "searchStore": {
+        "elements": [
+          {
+            "id": "epic-free-id-1",
+            "title": "Unverified Free Game",
+            "offerType": "BASE_GAME",
+            "productSlug": "unverified-free-game/",
+            "description": "A free promotion.",
+            "price": {
+              "totalPrice": {
+                "discountPrice": 0,
+                "originalPrice": 1999,
+                "currencyCode": "USD",
+                "currencyInfo": {"decimals": 2}
+              }
+            },
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "id": "offer-1",
+                      "startDate": "2026-12-12T10:00:00Z",
+                      "endDate": "2026-12-20T10:00:00Z",
+                      "discountSetting": {"discountType": "PERCENTAGE", "discountPercentage": 100}
+                    }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          {
+            "id": "epic-free-id-2",
+            "title": "Verified Upcoming Giveaway",
+            "offerType": "BASE_GAME",
+            "urlSlug": "verified-upcoming-giveaway",
+            "price": {"totalPrice": {"discountPrice": 0, "originalPrice": 2999, "currencyCode": "USD"}},
+            "promotions": {
+              "promotionalOffers": [],
+              "upcomingPromotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "id": "offer-2",
+                      "startDate": "2026-12-20T10:00:00Z",
+                      "endDate": "2026-12-27T10:00:00Z",
+                      "discountSetting": {"discountPercentage": 100},
+                      "entitlementType": "PERMANENT_OWNERSHIP"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "epic-free-id-3",
+            "title": "Weekend Trial",
+            "offerType": "BASE_GAME",
+            "productSlug": "weekend-trial",
+            "price": {"totalPrice": {"discountPrice": 0, "originalPrice": 4999, "currencyCode": "USD"}},
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    {
+                      "id": "offer-3",
+                      "startDate": "2026-12-12T11:00:00Z",
+                      "endDate": "2026-12-14T11:00:00Z",
+                      "discountSetting": {"discountPercentage": 100},
+                      "offerType": "FREE_WEEKEND"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "epic-free-id-4",
+            "title": "Free DLC",
+            "offerType": "DLC",
+            "price": {"totalPrice": {"discountPrice": 0, "originalPrice": 500, "currencyCode": "USD"}},
+            "promotions": {
+              "promotionalOffers": [{"promotionalOffers": [{"discountSetting": {"discountPercentage": 100}}]}]
+            }
+          },
+          {
+            "id": "epic-free-id-5",
+            "title": "No Paid Price",
+            "offerType": "BASE_GAME",
+            "price": {"totalPrice": {"discountPrice": 0, "originalPrice": 0, "currencyCode": "USD"}},
+            "promotions": {
+              "promotionalOffers": [{"promotionalOffers": [{"discountSetting": {"discountPercentage": 100}}]}]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

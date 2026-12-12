@@ -1,0 +1,58 @@
+[
+  {
+    "id": 701,
+    "title": "Mystery Valley: Free to Keep",
+    "worth": "$19.99",
+    "description": "Claim and keep the full game.",
+    "instructions": "Redeem during the offer period.",
+    "open_giveaway_url": "https://store.example.test/redeem/701",
+    "gamerpower_url": "https://www.gamerpower.com/mystery-valley",
+    "type": "Game",
+    "platforms": "PC, Steam",
+    "end_date": "2030-01-01 00:00:00",
+    "status": "Active"
+  },
+  {
+    "id": 702,
+    "title": "Unclear PC giveaway",
+    "worth": "N/A",
+    "description": "A game giveaway with no entitlement details.",
+    "open_giveaway_url": "https://store.example.test/redeem/702",
+    "gamerpower_url": "https://www.gamerpower.com/unclear",
+    "type": "Game",
+    "platforms": "PC",
+    "end_date": "N/A",
+    "status": "Active"
+  },
+  {
+    "id": 703,
+    "title": "Starship Free Weekend",
+    "worth": "$29.99",
+    "description": "Free weekend access to play the full game.",
+    "instructions": "Play free this weekend.",
+    "open_giveaway_url": "https://store.example.test/weekend/703",
+    "gamerpower_url": "https://www.gamerpower.com/weekend",
+    "type": "Game",
+    "platforms": "Steam, PC",
+    "end_date": "2030-01-03 00:00:00",
+    "status": "Active"
+  },
+  {
+    "id": 704,
+    "title": "Console-only game",
+    "worth": "$10.00",
+    "open_giveaway_url": "https://store.example.test/704",
+    "type": "Game",
+    "platforms": "PlayStation 5",
+    "status": "Active"
+  },
+  {
+    "id": 705,
+    "title": "Free DLC pack",
+    "worth": "$9.99",
+    "open_giveaway_url": "https://store.example.test/705",
+    "type": "DLC",
+    "platforms": "PC, Steam",
+    "status": "Active"
+  }
+]

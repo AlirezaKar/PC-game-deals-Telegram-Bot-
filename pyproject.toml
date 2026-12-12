@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pc-game-deals-telegram-bot"
+version = "0.1.0"
+description = "Self-hosted PC game deal and free promotion Telegram bot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "aiogram==3.17.0",
+  "alembic==1.14.1",
+  "asyncpg==0.30.0",
+  "httpx==0.28.1",
+  "pydantic==2.10.6",
+  "pydantic-settings==2.7.1",
+  "sqlalchemy==2.0.38",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-asyncio==0.25.3",
+  "ruff==0.9.6",
+]
+
+[project.scripts]
+game-deals-bot = "app.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"

@@ -1,0 +1,1 @@
+"""GamerPower giveaway discovery adapter."""

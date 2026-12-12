@@ -1,0 +1,23 @@
+[
+  {
+    "id": "game-uuid-1",
+    "deals": [
+      {
+        "id": "deal-42",
+        "shop": {"id": 61, "title": "Example Store"},
+        "url": "https://example.com/deal/42",
+        "price": {"amount": "4.99", "currency": "USD"},
+        "regular": {"amount": "19.99", "currency": "USD"},
+        "cut": 75,
+        "timestamp": "2026-12-11T10:00:00Z"
+      },
+      {
+        "shop": {"id": 62, "title": "Another Store"},
+        "url": "https://example.com/deal/43",
+        "price": {"amount": "4.50", "currency": "EUR"},
+        "regular": {"amount": "18.00", "currency": "EUR"},
+        "cut": 75
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "list": [
+    {"id": 61, "title": "Example Store", "active": true},
+    {"id": 62, "name": "Another Store", "isActive": false}
+  ]
+}
